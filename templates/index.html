@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Thumbnail Prompt Generator from Image</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        noir: "#09090b",
+                        ember: "#ff7a18",
+                        heat: "#ffb86b",
+                        fog: "#f5f1e8"
+                    },
+                    fontFamily: {
+                        display: ["Georgia", "serif"],
+                        body: ["ui-sans-serif", "system-ui", "sans-serif"]
+                    },
+                    boxShadow: {
+                        panel: "0 30px 80px rgba(0, 0, 0, 0.35)"
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="min-h-screen bg-zinc-950 text-white">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(255,122,24,0.24),_transparent_28%),radial-gradient(circle_at_bottom_right,_rgba(255,184,107,0.16),_transparent_24%)]"></div>
+    <main class="relative mx-auto max-w-7xl px-6 py-10">
+        <section class="grid gap-8 lg:grid-cols-[0.92fr_1.08fr]">
+            <div class="space-y-6">
+                <div class="inline-flex rounded-full border border-orange-300/20 bg-orange-300/10 px-4 py-2 text-xs uppercase tracking-[0.35em] text-orange-100">
+                    AI Thumbnail Prompt Generator from Image
+                </div>
+                <div class="space-y-4">
+                    <h1 class="font-display text-5xl leading-tight text-fog md:text-6xl">Upload one image. Get five viral thumbnail prompt variations.</h1>
+                    <p class="max-w-2xl text-lg text-zinc-300">The app analyzes your image, extracts subject and composition, amplifies the emotion, then generates structured JSON and ready-to-use prompts for Midjourney or Stable Diffusion.</p>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-3">
+                    <div class="rounded-[1.75rem] border border-white/10 bg-white/5 p-4 backdrop-blur">
+                        <p class="text-xs uppercase tracking-[0.3em] text-zinc-400">Analyze</p>
+                        <p class="mt-2 text-sm text-zinc-200">Subject, emotion, framing, focus, and hook are extracted from the image.</p>
+                    </div>
+                    <div class="rounded-[1.75rem] border border-white/10 bg-white/5 p-4 backdrop-blur">
+                        <p class="text-xs uppercase tracking-[0.3em] text-zinc-400">Enhance</p>
+                        <p class="mt-2 text-sm text-zinc-200">The pipeline boosts curiosity, exaggeration, and click-driving intensity.</p>
+                    </div>
+                    <div class="rounded-[1.75rem] border border-white/10 bg-white/5 p-4 backdrop-blur">
+                        <p class="text-xs uppercase tracking-[0.3em] text-zinc-400">Generate</p>
+                        <p class="mt-2 text-sm text-zinc-200">Receive structured JSON plus a primary prompt and 5 variations.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rounded-[2rem] border border-white/10 bg-zinc-900/75 p-6 shadow-panel backdrop-blur-xl">
+                <form id="upload-form" class="space-y-5">
+                    <div>
+                        <label for="image" class="mb-2 block text-sm font-medium text-zinc-200">Upload image</label>
+                        <input id="image" name="image" type="file" accept="image/png,image/jpeg,image/webp" required class="block w-full rounded-2xl border border-white/10 bg-zinc-950/70 px-4 py-3 text-sm text-zinc-200 file:mr-4 file:rounded-xl file:border-0 file:bg-orange-300 file:px-4 file:py-2 file:font-semibold file:text-zinc-950">
+                    </div>
+
+                    <div>
+                        <label for="context" class="mb-2 block text-sm font-medium text-zinc-200">Video context</label>
+                        <input id="context" name="context" type="text" placeholder="Optional niche, title, or target audience..." class="w-full rounded-2xl border border-white/10 bg-zinc-950/70 px-4 py-3 text-zinc-100 outline-none transition focus:border-orange-300/60 focus:ring-2 focus:ring-orange-400/20">
+                    </div>
+
+                    <div class="grid gap-5 lg:grid-cols-[220px_1fr]">
+                        <div class="overflow-hidden rounded-[1.75rem] border border-dashed border-white/10 bg-black/20">
+                            <img id="preview-image" alt="Preview" class="hidden h-56 w-full object-cover">
+                            <div id="preview-placeholder" class="flex h-56 items-center justify-center px-6 text-center text-sm text-zinc-400">Image preview will appear here.</div>
+                        </div>
+                        <div class="rounded-[1.75rem] border border-white/10 bg-white/5 p-5">
+                            <p class="text-xs uppercase tracking-[0.3em] text-orange-100/80">Pipeline</p>
+                            <ol class="mt-3 space-y-3 text-sm text-zinc-300">
+                                <li>1. Vision model reads the image.</li>
+                                <li>2. Structured fields are extracted.</li>
+                                <li>3. Viral enhancer raises emotion and contrast.</li>
+                                <li>4. Prompt builder generates final output.</li>
+                                <li>5. Five thumbnail-ready variations are returned.</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="generate-btn" class="inline-flex w-full items-center justify-center gap-3 rounded-2xl bg-orange-300 px-5 py-3 font-semibold text-zinc-950 transition hover:bg-orange-200 focus:outline-none focus:ring-2 focus:ring-orange-300/50">
+                        <span>Generate Thumbnail Prompts</span>
+                        <span id="btn-spinner" class="hidden h-5 w-5 animate-spin rounded-full border-2 border-zinc-950/30 border-t-zinc-950"></span>
+                    </button>
+                </form>
+
+                <div id="error-box" class="mt-4 hidden rounded-2xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-sm text-red-100"></div>
+            </div>
+        </section>
+
+        <section id="result-section" class="mt-8 hidden space-y-6">
+            <div class="rounded-[2rem] border border-white/10 bg-zinc-900/70 p-6 backdrop-blur">
+                <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                    <div>
+                        <p class="text-xs uppercase tracking-[0.35em] text-orange-100/80">Structured Output</p>
+                        <h2 class="mt-2 font-display text-4xl text-fog">Thumbnail Prompt Results</h2>
+                    </div>
+                    <div class="flex flex-wrap gap-3">
+                        <button type="button" id="copy-final-prompt" class="rounded-2xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-medium text-white transition hover:bg-white/10">Copy Final Prompt</button>
+                        <button type="button" id="generate-image-btn" class="rounded-2xl bg-orange-300 px-4 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-orange-200">Generate Image</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+                <article class="rounded-[2rem] border border-white/10 bg-zinc-900/75 p-6 backdrop-blur">
+                    <p class="text-xs uppercase tracking-[0.35em] text-orange-100/80">Final Prompt</p>
+                    <pre id="final-prompt" class="mt-4 whitespace-pre-wrap text-sm leading-7 text-zinc-200"></pre>
+                </article>
+
+                <article class="rounded-[2rem] border border-white/10 bg-zinc-900/75 p-6 backdrop-blur">
+                    <p class="text-xs uppercase tracking-[0.35em] text-orange-100/80">JSON Response</p>
+                    <pre id="json-output" class="mt-4 max-h-[32rem] overflow-auto whitespace-pre-wrap text-sm leading-7 text-zinc-200"></pre>
+                </article>
+            </div>
+
+            <article id="generated-image-panel" class="hidden rounded-[2rem] border border-white/10 bg-zinc-900/75 p-6 backdrop-blur">
+                <div class="mb-4 flex items-center justify-between gap-4">
+                    <div>
+                        <p class="text-xs uppercase tracking-[0.35em] text-orange-100/80">Generated Image</p>
+                        <h3 class="mt-2 font-display text-3xl text-fog">Thumbnail Preview</h3>
+                    </div>
+                    <p id="image-status" class="text-sm text-zinc-400"></p>
+                </div>
+                <img id="generated-image" alt="Generated thumbnail preview" class="hidden w-full rounded-[1.5rem] border border-white/10 object-cover">
+            </article>
+
+            <div>
+                <div class="mb-4 flex items-center justify-between">
+                    <h3 class="font-display text-3xl text-fog">Prompt Variations</h3>
+                    <p class="text-sm text-zinc-400">5 outputs per image</p>
+                </div>
+                <div id="variations-grid" class="grid gap-6 lg:grid-cols-2 xl:grid-cols-3"></div>
+            </div>
+        </section>
+    </main>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

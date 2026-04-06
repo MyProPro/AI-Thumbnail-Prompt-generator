@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generated Scenes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dusk: "#1f2937",
+                        sand: "#f7f0e4",
+                        gold: "#d4ad62",
+                        storm: "#334155"
+                    },
+                    fontFamily: {
+                        display: ["Georgia", "serif"],
+                        body: ["ui-sans-serif", "system-ui", "sans-serif"]
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="min-h-screen bg-stone-950 text-stone-100">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(212,173,98,0.18),_transparent_28%),linear-gradient(160deg,_rgba(51,65,85,0.35),_transparent_45%)]"></div>
+    <main class="relative mx-auto max-w-7xl px-6 py-10">
+        <header class="mb-8 flex flex-col gap-4 rounded-[2rem] border border-white/10 bg-white/5 p-6 backdrop-blur lg:flex-row lg:items-center lg:justify-between">
+            <div>
+                <p class="text-xs uppercase tracking-[0.35em] text-amber-200/80">Generated Storyboard</p>
+                <h1 class="mt-2 font-display text-4xl text-sand">{{ result.input.idea }}</h1>
+                <p class="mt-3 text-sm text-stone-300">Genre: {{ result.input.genre }} | Style: {{ result.input.style }} | Scenes: {{ result.input.scene_count }}{% if result.input.mood %} | Mood: {{ result.input.mood }}{% endif %}</p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <a href="{{ url_for('index') }}" class="rounded-2xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-medium text-white transition hover:bg-white/10">New Prompt</a>
+                <form action="{{ url_for('regenerate') }}" method="post">
+                    <button type="submit" class="rounded-2xl border border-amber-300/30 bg-amber-300/10 px-4 py-3 text-sm font-medium text-amber-100 transition hover:bg-amber-300/20">Regenerate</button>
+                </form>
+                <a href="{{ url_for('export_json') }}" class="rounded-2xl bg-amber-300 px-4 py-3 text-sm font-semibold text-stone-950 transition hover:bg-amber-200">Export JSON</a>
+                <a href="{{ url_for('export_txt') }}" class="rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-stone-950 transition hover:bg-stone-200">Export TXT</a>
+            </div>
+        </header>
+
+        <section class="grid gap-6 lg:grid-cols-2">
+            {% for scene in result.scenes %}
+                <article class="scene-card rounded-[2rem] border border-white/10 bg-stone-900/80 p-6 backdrop-blur">
+                    <div class="mb-5 flex items-start justify-between gap-4">
+                        <div>
+                            <p class="text-xs uppercase tracking-[0.35em] text-amber-200/80">Scene {{ scene.scene_number }}</p>
+                            <h2 class="mt-2 text-2xl font-semibold text-sand">Visual Story Beat</h2>
+                        </div>
+                        <button type="button" class="copy-scene rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-white transition hover:bg-white/10" data-target="scene-{{ scene.scene_number }}">Copy</button>
+                    </div>
+
+                    <div id="scene-{{ scene.scene_number }}" class="space-y-4 text-sm leading-7 text-stone-200">
+                        <div>
+                            <p class="font-semibold text-amber-100">Story</p>
+                            <p>{{ scene.story }}</p>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-amber-100">Visual Prompt</p>
+                            <p>{{ scene.visual_prompt }}</p>
+                        </div>
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div>
+                                <p class="font-semibold text-amber-100">Camera</p>
+                                <p>{{ scene.camera }}</p>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-amber-100">Lighting</p>
+                                <p>{{ scene.lighting }}</p>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-amber-100">Mood</p>
+                                <p>{{ scene.mood }}</p>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-amber-100">Style</p>
+                                <p>{{ scene.style }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </section>
+    </main>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

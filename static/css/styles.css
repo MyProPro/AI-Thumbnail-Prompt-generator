@@ -1,0 +1,12 @@
+body {
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    background-color: #09090b;
+}
+
+pre {
+    word-break: break-word;
+}
+
+.variation-card {
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+}
